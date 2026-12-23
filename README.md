@@ -39,12 +39,12 @@ La sincronización identifica qué nodo posee la VIP y copia los datos de ese no
 
 ## Compose utilizado
 
-El servicio NPM sigue el formato del Compose oficial de Nginx Proxy Manager, utilizando la imagen fijada en `2.17.1`, el servicio `app`, los puertos y los volúmenes indicados. El instalador agrega un segundo servicio para Keepalived:
+El servicio NPM sigue el formato del Compose oficial de Nginx Proxy Manager, utilizando la imagen fijada en `latest`, el servicio `app`, los puertos y los volúmenes indicados. El instalador agrega un segundo servicio para Keepalived:
 
 ```yaml
 services:
   app:
-    image: 'jc21/nginx-proxy-manager:2.17.1'
+    image: 'jc21/nginx-proxy-manager:latest'
     restart: unless-stopped
     environment:
       TZ: "America/Argentina/Cordoba"
@@ -79,7 +79,7 @@ Referencia: [documentación oficial de instalación de Nginx Proxy Manager](http
 
 ## Componentes
 
-- **Nginx Proxy Manager:** `jc21/nginx-proxy-manager:2.17.1`.
+- **Nginx Proxy Manager:** `jc21/nginx-proxy-manager:latest`.
 - **Keepalived:** contenedor construido desde Alpine con Keepalived y curl.
 - **Docker Compose v2:** administración de los contenedores.
 - **SSH Ed25519:** autenticación automatizada entre nodos.
