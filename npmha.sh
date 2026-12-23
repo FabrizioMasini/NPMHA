@@ -3,13 +3,13 @@
 # Ejecutar como root en el nodo principal. Orientado a Ubuntu/Debian + SQLite.
 set -Eeuo pipefail
 
-VERSION="1.1"
+VERSION="1.1.1"
 NPM_HOME="/opt/npm-ha"
 CONF_FILE="/etc/npm-ha.conf"
 SYNC_SCRIPT="/usr/local/sbin/npm-ha-sync.sh"
 CRON_FILE="/etc/cron.d/npm-ha-sync"
 SSH_KEY="/root/.ssh/npm-ha-ed25519"
-NPM_IMAGE="jc21/nginx-proxy-manager:2.17.1"
+NPM_IMAGE="jc21/nginx-proxy-manager:latest"
 TZ_NAME="America/Argentina/Cordoba"
 
 log() { printf '[%s] %s\n' "$(date '+%F %T')" "$*"; }
@@ -242,7 +242,7 @@ cleanup() {
   fi
   if [[ "$REMOTE_STOPPED" == "yes" ]]; then
     log "Intento volver a iniciar NPM remoto..."
-    remote_exec "docker compose -f '$NPM_HOME/docker-compose.yml' start npm" || true
+    remote_exec "docker compose -f '$NPM_HOME/docker-compose.yml' start app" || true
   fi
   rm -rf "$TMP_DIR"
 }
@@ -271,9 +271,9 @@ if [[ "$SOURCE_NODE" == "local" ]]; then
   fi
 
   log "Aplicando datos en el secundario (se pausa brevemente el NPM pasivo)..."
-  remote_exec "docker compose -f '$NPM_HOME/docker-compose.yml' stop npm"
+  remote_exec "docker compose -f '$NPM_HOME/docker-compose.yml' stop app"
   REMOTE_STOPPED="yes"
-  remote_exec "set -e; rsync -aH --delete --exclude='database.sqlite' --exclude='database.sqlite-wal' --exclude='database.sqlite-shm' --exclude='database.sqlite-journal' '$REMOTE_STAGE/data/' '$NPM_HOME/data/'; rsync -aH --delete '$REMOTE_STAGE/letsencrypt/' '$NPM_HOME/letsencrypt/'; rm -f '$NPM_HOME/data/database.sqlite-wal' '$NPM_HOME/data/database.sqlite-shm' '$NPM_HOME/data/database.sqlite-journal'; mv -f '$REMOTE_STAGE/database.sqlite.new' '$NPM_HOME/data/database.sqlite'; docker compose -f '$NPM_HOME/docker-compose.yml' start npm"
+  remote_exec "set -e; rsync -aH --delete --exclude='database.sqlite' --exclude='database.sqlite-wal' --exclude='database.sqlite-shm' --exclude='database.sqlite-journal' '$REMOTE_STAGE/data/' '$NPM_HOME/data/'; rsync -aH --delete '$REMOTE_STAGE/letsencrypt/' '$NPM_HOME/letsencrypt/'; rm -f '$NPM_HOME/data/database.sqlite-wal' '$NPM_HOME/data/database.sqlite-shm' '$NPM_HOME/data/database.sqlite-journal'; mv -f '$REMOTE_STAGE/database.sqlite.new' '$NPM_HOME/data/database.sqlite'; docker compose -f '$NPM_HOME/docker-compose.yml' start app"
   REMOTE_STOPPED="no"
 else
   remote_exec "test -s '$NPM_HOME/data/database.sqlite'"

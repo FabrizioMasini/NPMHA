@@ -2,7 +2,7 @@
 
 Instalador Bash para desplegar **Nginx Proxy Manager (NPM) en alta disponibilidad activo/pasivo sobre dos servidores**, utilizando Docker Compose, Keepalived/VRRP para administrar una IP virtual (VIP) y SSH + rsync para replicar los datos entre nodos.
 
-> **Versión:** 1.1  
+> **Versión:** 1.1.1  
 > **Plataforma prevista:** Ubuntu / Debian  
 > **Base de datos prevista:** SQLite  
 > **Estado:** sintaxis Bash validada. El comportamiento de red, failover, failback y sincronización debe probarse en la infraestructura destino antes de producción.
@@ -148,7 +148,7 @@ El menú principal ofrece estas opciones:
 
 ```text
 ================================================
- NPM + KEEPALIVED HA - Instalador v1.1
+ NPM + KEEPALIVED HA - Instalador v1.1.1
 ================================================
 1) Configurar los dos nodos (Docker + NPM + Keepalived + SSH + Cron)
 2) Sincronizar ahora
@@ -197,7 +197,7 @@ El proceso:
 2. Genera una copia consistente de la base SQLite con `sqlite3` y comprueba su integridad.
 3. Prepara en staging los datos y certificados del nodo activo.
 4. Vuelve a comprobar el propietario de la VIP antes de aplicar los cambios.
-5. Detiene brevemente el servicio Compose `app` en el nodo pasivo, actualiza los datos y vuelve a iniciarlo.
+5. Detiene brevemente el servicio Compose `app` en el nodo pasivo, actualiza los datos y vuelve a iniciarlo. Los comandos remotos también utilizan el nombre `app` definido en el Compose (no `npm`).
 6. Si el secundario era el activo, replica primero sus datos al principal e intenta devolver la VIP al principal mediante un *failback* controlado.
 
 Se utiliza `flock` para evitar sincronizaciones simultáneas.
@@ -317,6 +317,3 @@ Los reportes de errores y mejoras son bienvenidos. Para facilitar el diagnóstic
 - Salida relevante de `docker compose ps` y logs, sin secretos ni datos sensibles.
 - Logs de Keepalived y de sincronización, ocultando IP públicas, dominios y credenciales cuando corresponda.
 
-## Licencia
-
-Definí aquí la licencia del proyecto antes de publicar el repositorio. Por ejemplo, MIT si querés permitir reutilización y modificación bajo sus términos.
