@@ -591,6 +591,7 @@ main_menu() {
     echo "2) Sincronizar ahora"
     echo "3) Ver estado del cluster"
     echo "0) Salir"
+	echo "Script desarrollado por Fabrizio Masini"
     read -rp "Elegí una opción: " choice
     case "$choice" in
       1) setup_cluster ;;
